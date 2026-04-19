@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="zh-CN" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>橙子碳水渐降</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "media",
+        theme: {
+          extend: {
+            colors: {
+              base: "#070707",
+              panel: "#171717",
+              line: "#2e2e2e",
+              orange: { 400: "#ff9a2f", 500: "#ff8600" }
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body class="h-full bg-base text-zinc-100 antialiased">
+    <main class="mx-auto max-w-7xl px-3 py-4 md:px-4 md:py-6">
+      <a href="./index.html" class="inline-flex items-center text-base font-semibold text-zinc-300 hover:text-orange-400">← 返回工具箱</a>
+
+      <h1 class="mt-2 text-xl font-extrabold md:text-2xl">橙子碳水渐降</h1>
+
+      <form id="planner-form" class="mt-3 space-y-3">
+        <section class="grid gap-2 lg:grid-cols-4">
+          <article class="rounded-xl border border-line bg-panel px-3 py-2">
+            <h2 class="text-sm font-bold text-orange-400">Step 1：输入基础信息</h2>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="weight">当前体重(kg)</label>
+                <input id="weight" name="weight" type="number" step="0.1" min="35" max="200" value="74" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="height">身高(cm)</label>
+                <input id="height" name="height" type="number" step="1" min="130" max="220" value="178" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="age">年龄(岁)</label>
+                <input id="age" name="age" type="number" step="1" min="16" max="80" value="30" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="sex">性别</label>
+                <select id="sex" name="sex" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500">
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-line bg-panel px-3 py-2">
+            <h2 class="text-sm font-bold text-orange-400">Step 2：训练信息</h2>
+            <div class="mt-2 space-y-1.5">
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="trainMinutes">训练时长/分钟</label>
+                <input id="trainMinutes" name="trainMinutes" type="number" step="1" min="0" max="240" value="60" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-zinc-400" for="intensity">训练强度系数</label>
+                <select id="intensity" name="intensity" class="h-8 w-full rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none focus:border-orange-500">
+                  <option value="1.35">1.35 - 轻活动</option>
+                  <option value="1.45">1.45 - 中低强度</option>
+                  <option value="1.55" selected>1.55 - 中等强度</option>
+                  <option value="1.7">1.70 - 高强度</option>
+                </select>
+              </div>
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-line bg-panel px-3 py-2">
+            <h2 class="text-sm font-bold text-orange-400">Step 3：选择营养素比例</h2>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <label class="cursor-pointer rounded-md border border-line bg-black/20 px-2 py-1 text-center hover:border-orange-500/70 has-[:checked]:border-orange-400 has-[:checked]:bg-orange-500/10">
+                <input class="sr-only" type="radio" name="ratioMode" value="532" checked />
+                <span class="text-sm font-semibold text-orange-400">532比例</span>
+              </label>
+              <label class="cursor-pointer rounded-md border border-line bg-black/20 px-2 py-1 text-center hover:border-orange-500/70 has-[:checked]:border-orange-400 has-[:checked]:bg-orange-500/10">
+                <input class="sr-only" type="radio" name="ratioMode" value="442" />
+                <span class="text-sm font-semibold text-orange-400">442比例</span>
+              </label>
+              <label class="col-span-2 cursor-pointer rounded-md border border-line bg-black/20 px-2 py-1 text-center hover:border-orange-500/70 has-[:checked]:border-orange-400 has-[:checked]:bg-orange-500/10">
+                <input class="sr-only" type="radio" name="ratioMode" value="custom" />
+                <span class="text-sm font-semibold text-orange-400">自定义比例</span>
+              </label>
+            </div>
+            <div id="custom-ratio-wrap" class="mt-2 hidden grid grid-cols-3 gap-1.5">
+              <input id="customCarbPct" type="number" min="10" max="80" step="1" value="50" class="h-8 rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none" />
+              <input id="customProteinPct" type="number" min="10" max="70" step="1" value="30" class="h-8 rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none" />
+              <input id="customFatPct" type="number" min="10" max="60" step="1" value="20" class="h-8 rounded-md border border-line bg-black/30 px-2 text-sm text-orange-400 outline-none" />
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-line bg-panel px-3 py-2">
+            <h2 class="text-sm font-bold text-orange-400">Step 4：设置减重目标</h2>
+            <div class="mt-3">
+              <label class="mb-1 block text-xs text-zinc-400" for="lossPct">目标减重百分比（3%-5%）</label>
+              <input id="lossPct" name="lossPct" type="range" min="3" max="5" step="0.1" value="3.5" class="w-full accent-orange-500" />
+              <div class="mt-1 text-sm font-mono text-orange-400"><span id="lossPctValue">3.5</span>%</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="grid gap-2 md:grid-cols-3">
+          <button type="submit" class="h-9 rounded-md bg-orange-500 text-sm font-semibold text-black hover:bg-orange-400">计算计划</button>
+          <button type="button" id="download-btn" class="h-9 rounded-md bg-orange-500 text-sm font-semibold text-black hover:bg-orange-400">下载Excel(电脑端)</button>
+          <button type="button" id="reset-btn" class="h-9 rounded-md bg-orange-500 text-sm font-semibold text-black hover:bg-orange-400">重置</button>
+        </section>
+      </form>
+
+      <section id="summary-grid" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4"></section>
+
+      <section class="mt-3 rounded-xl border border-line bg-panel p-3">
+        <h3 class="text-sm font-bold text-orange-400">详细计划表</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="min-w-full text-xs md:text-sm">
+            <thead>
+              <tr class="bg-zinc-800 text-orange-400">
+                <th class="px-2 py-1.5 text-left">周数</th>
+                <th class="px-2 py-1.5 text-left">碳水(g)</th>
+                <th class="px-2 py-1.5 text-left">蛋白质(g)</th>
+                <th class="px-2 py-1.5 text-left">脂肪(g)</th>
+                <th class="px-2 py-1.5 text-left">预期体重(kg)</th>
+                <th class="px-2 py-1.5 text-left">周减重目标(kg)</th>
+                <th class="px-2 py-1.5 text-left">调整说明</th>
+              </tr>
+            </thead>
+            <tbody id="plan-body" class="divide-y divide-line text-zinc-200"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("planner-form");
+      const summaryGrid = document.getElementById("summary-grid");
+      const planBody = document.getElementById("plan-body");
+      const lossPct = document.getElementById("lossPct");
+      const lossPctValue = document.getElementById("lossPctValue");
+      const ratioWrap = document.getElementById("custom-ratio-wrap");
+
+      const round = (n) => Math.round(n);
+      const round1 = (n) => Math.round(n * 10) / 10;
+
+      function getBmr(weight, height, age, sex) {
+        if (sex === "female") return 10 * weight + 6.25 * height - 5 * age - 161;
+        return 10 * weight + 6.25 * height - 5 * age + 5;
+      }
+
+      function getRatio() {
+        const mode = form.querySelector('input[name="ratioMode"]:checked')?.value || "532";
+        if (mode === "532") return { carb: 0.5, protein: 0.3, fat: 0.2, label: "532比例" };
+        if (mode === "442") return { carb: 0.4, protein: 0.4, fat: 0.2, label: "442比例" };
+        const c = Number(document.getElementById("customCarbPct").value) || 50;
+        const p = Number(document.getElementById("customProteinPct").value) || 30;
+        const f = Number(document.getElementById("customFatPct").value) || 20;
+        const sum = c + p + f || 100;
+        return { carb: c / sum, protein: p / sum, fat: f / sum, label: "自定义比例" };
+      }
+
+      function renderSummary(data) {
+        const cards = [
+          ["基础代谢(BMR)", round(data.bmr)],
+          ["训练消耗热量", round(data.trainBurn)],
+          ["每日总消耗(TDEE)", round(data.tdee)],
+          ["初始碳水(g)", round(data.carb0)],
+          ["蛋白质(g)", round(data.protein0)],
+          ["脂肪(g)", round(data.fat0)],
+          ["周减重目标(kg)", data.weekLoss.toFixed(2)],
+          ["碳水调整量(g)", round(data.carbStep)]
+        ];
+        summaryGrid.innerHTML = cards
+          .map(
+            ([k, v]) => `<div class="rounded-md border border-line bg-panel px-3 py-2"><div class="text-xs text-zinc-400">${k}</div><div class="mt-1 font-mono text-xl font-bold text-orange-400">${v}</div></div>`
+          )
+          .join("");
+      }
+
+      function renderTable(data) {
+        planBody.innerHTML = "";
+        for (let w = 1; w <= data.weeks; w += 1) {
+          const carb = Math.max(data.carbFloor, data.carb0 - data.carbStep * (w - 1));
+          const protein = data.protein0;
+          const fat = data.fat0;
+          const expectedWeight = data.weight0 - data.weekLoss * w;
+          const note = w === 1 ? "第一周维持当前碳水基线" : `按周下调 ${round(data.carbStep)}g`;
+          planBody.insertAdjacentHTML(
+            "beforeend",
+            `<tr>
+              <td class="px-2 py-1.5">第${w}周</td>
+              <td class="px-2 py-1.5 font-mono text-orange-400">${round(carb)}</td>
+              <td class="px-2 py-1.5 font-mono">${round(protein)}</td>
+              <td class="px-2 py-1.5 font-mono">${round(fat)}</td>
+              <td class="px-2 py-1.5 font-mono">${round1(expectedWeight)}</td>
+              <td class="px-2 py-1.5 font-mono">${data.weekLoss.toFixed(2)}</td>
+              <td class="px-2 py-1.5 text-zinc-400">${note}</td>
+            </tr>`
+          );
+        }
+      }
+
+      function calculate() {
+        const fd = new FormData(form);
+        const weight = Number(fd.get("weight")) || 74;
+        const height = Number(fd.get("height")) || 178;
+        const age = Number(fd.get("age")) || 30;
+        const sex = String(fd.get("sex") || "male");
+        const trainMinutes = Number(fd.get("trainMinutes")) || 60;
+        const intensity = Number(fd.get("intensity")) || 1.55;
+        const ratio = getRatio();
+        const loss = Number(fd.get("lossPct")) || 3.5;
+
+        const bmr = getBmr(weight, height, age, sex);
+        const trainBurn = trainMinutes * 6.5;
+        const tdee = bmr * intensity + trainBurn;
+        const carbKcal = tdee * ratio.carb;
+        const proteinKcal = tdee * ratio.protein;
+        const fatKcal = tdee * ratio.fat;
+
+        const carb0 = carbKcal / 4;
+        const protein0 = proteinKcal / 4;
+        const fat0 = fatKcal / 9;
+        const weekLoss = (weight * (loss / 100)) / 4.3;
+        const weeks = 12;
+        const carbFloor = Math.max(50, carb0 * 0.55);
+        const carbStep = (carb0 - carbFloor) / (weeks - 1);
+
+        const data = { bmr, trainBurn, tdee, carb0, protein0, fat0, weekLoss, carbStep, carbFloor, weeks, weight0: weight };
+        renderSummary(data);
+        renderTable(data);
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        calculate();
+      });
+
+      form.addEventListener("change", (e) => {
+        if (e.target.name === "ratioMode") {
+          ratioWrap.classList.toggle("hidden", e.target.value !== "custom");
+        }
+      });
+
+      lossPct.addEventListener("input", () => {
+        lossPctValue.textContent = Number(lossPct.value).toFixed(1);
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        form.reset();
+        lossPctValue.textContent = "3.5";
+        ratioWrap.classList.add("hidden");
+        calculate();
+      });
+
+      document.getElementById("download-btn").addEventListener("click", () => {
+        const rows = [
+          ["周数", "碳水(g)", "蛋白质(g)", "脂肪(g)", "预期体重(kg)", "周减重目标(kg)", "调整说明"]
+        ];
+        planBody.querySelectorAll("tr").forEach((tr) => {
+          rows.push([...tr.querySelectorAll("td")].map((td) => td.textContent.trim()));
+        });
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "orange-carb-plan.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      calculate();
+    </script>
+  </body>
+</html>
+<!doctype html>
+<html lang="zh-CN" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>橙子碳水渐降</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "media",
+        theme: {
+          extend: {
+            colors: {
+              base: "#0a0a0a",
+              panel: "#161616",
+              line: "#2a2a2a",
+              orange: {
+                400: "#ff9a2f",
+                500: "#ff8600"
+              }
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body class="h-full bg-base text-zinc-100 antialiased">
+    <main class="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
+      <a href="./index.html" class="inline-flex items-center text-base font-semibold text-zinc-300 hover:text-orange-400">← 返回工具箱</a>
+
+      <header class="mt-3">
+        <h1 class="text-2xl font-extrabold md:text-3xl">橙子碳水渐降</h1>
+        <p class="mt-1 text-sm text-zinc-400">按周递减碳水，生成可执行的 4-8 周饮食建议。</p>
+      </header>
+
+      <section class="mt-5 grid gap-4 lg:grid-cols-2">
+        <article class="rounded-2xl border border-line bg-panel p-4 md:p-5">
+          <h2 class="text-lg font-bold text-orange-400">输入参数</h2>
+          <form id="calc-form" class="mt-3 space-y-3">
+            <div>
+              <label for="weight" class="mb-1 block text-sm text-zinc-400">当前体重 (kg)</label>
+              <input id="weight" name="weight" type="number" step="0.1" min="35" max="200" value="74" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="bodyfat" class="mb-1 block text-sm text-zinc-400">体脂率 (%)</label>
+              <input id="bodyfat" name="bodyfat" type="number" step="0.1" min="4" max="60" value="18" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="goal" class="mb-1 block text-sm text-zinc-400">目标</label>
+              <select id="goal" name="goal" class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500">
+                <option value="cut">减脂</option>
+                <option value="prep">备赛</option>
+              </select>
+            </div>
+            <div>
+              <label for="carbNow" class="mb-1 block text-sm text-zinc-400">当前每日摄入碳水总量 (g)</label>
+              <input id="carbNow" name="carbNow" type="number" step="1" min="60" max="800" value="300" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="weeks" class="mb-1 block text-sm text-zinc-400">计划周期 (周)</label>
+              <select id="weeks" name="weeks" class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500">
+                <option value="4">4 周</option>
+                <option value="5">5 周</option>
+                <option value="6" selected>6 周</option>
+                <option value="7">7 周</option>
+                <option value="8">8 周</option>
+              </select>
+            </div>
+            <button type="submit" class="h-9 w-full rounded-md bg-orange-500 text-sm font-semibold text-black transition hover:bg-orange-400">开始计算</button>
+          </form>
+        </article>
+
+        <article id="result-card" class="rounded-2xl border border-line bg-panel p-4 opacity-0 transition duration-500 md:p-5">
+          <h2 class="text-lg font-bold text-orange-400">计算结果</h2>
+          <p id="meta-text" class="mt-1 text-sm text-zinc-400"></p>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="border-b border-line text-zinc-300">
+                  <th class="px-2 py-2 text-left">周数</th>
+                  <th class="px-2 py-2 text-left">碳水(g/日)</th>
+                  <th class="px-2 py-2 text-left">蛋白质(g/日)</th>
+                  <th class="px-2 py-2 text-left">脂肪(g/日)</th>
+                </tr>
+              </thead>
+              <tbody id="result-body" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-4 text-sm font-semibold text-zinc-200">碳水递减趋势</h3>
+          <div id="bar-chart" class="mt-2 space-y-2"></div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("calc-form");
+      const resultCard = document.getElementById("result-card");
+      const resultBody = document.getElementById("result-body");
+      const metaText = document.getElementById("meta-text");
+      const barChart = document.getElementById("bar-chart");
+
+      function round(n) {
+        return Math.round(n);
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function calcPlan(weight, bodyfat, goal, carbNow, weeks) {
+        const leanMass = weight * (1 - bodyfat / 100);
+        const proteinPerKg = goal === "prep" ? 2.3 : 2.0;
+        const fatPerKg = goal === "prep" ? 0.7 : 0.8;
+        const protein = round(weight * proteinPerKg);
+        const fat = round(weight * fatPerKg);
+        const bmr = goal === "prep" ? round(22 * leanMass) : round(24 * leanMass);
+        const carbFloor = round(Math.max(50, (bmr - protein * 4 - fat * 9) / 4));
+
+        const weeklyDrop = goal === "prep" ? 0.15 : 0.1;
+        const list = [];
+        let current = carbNow;
+        for (let i = 1; i <= weeks; i += 1) {
+          if (i > 1) current = Math.max(carbFloor, current * (1 - weeklyDrop));
+          list.push({ week: i, carb: round(current), protein, fat });
+        }
+        return { list, carbFloor, bmr };
+      }
+
+      function renderBars(list) {
+        const maxCarb = Math.max(...list.map((x) => x.carb));
+        barChart.innerHTML = list
+          .map((item) => {
+            const width = (item.carb / maxCarb) * 100;
+            return `
+              <div>
+                <div class="mb-1 flex items-center justify-between text-xs text-zinc-400">
+                  <span>第 ${item.week} 周</span>
+                  <span class="font-mono text-orange-400">${item.carb} g</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-zinc-800">
+                  <div class="h-2 rounded-full bg-orange-500 transition-all duration-500" style="width:${width.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderResult(plan, bmr, floor, goal) {
+        resultBody.innerHTML = plan
+          .map(
+            (row) => `
+            <tr>
+              <td class="px-2 py-2">第 ${row.week} 周</td>
+              <td class="px-2 py-2 font-mono text-orange-400">${row.carb}</td>
+              <td class="px-2 py-2 font-mono">${row.protein}</td>
+              <td class="px-2 py-2 font-mono">${row.fat}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        metaText.textContent = `目标：${goal === "prep" ? "备赛" : "减脂"} ｜ 估算基础代谢：${bmr} kcal ｜ 碳水底线：${floor} g/日`;
+        renderBars(plan);
+        resultCard.classList.remove("opacity-0");
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const weight = clamp(Number(fd.get("weight")), 35, 200);
+        const bodyfat = clamp(Number(fd.get("bodyfat")), 4, 60);
+        const goal = String(fd.get("goal"));
+        const carbNow = clamp(Number(fd.get("carbNow")), 60, 800);
+        const weeks = clamp(Number(fd.get("weeks")), 4, 8);
+        const { list, carbFloor, bmr } = calcPlan(weight, bodyfat, goal, carbNow, weeks);
+        renderResult(list, bmr, carbFloor, goal);
+      });
+
+      form.requestSubmit();
+    </script>
+  </body>
+</html>
+<!doctype html>
+<html lang="zh-CN" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>橙子碳水渐降</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "media",
+        theme: {
+          extend: {
+            colors: {
+              base: "#0a0a0a",
+              panel: "#161616",
+              line: "#2a2a2a",
+              orange: {
+                400: "#ff9a2f",
+                500: "#ff8600"
+              }
+            }
+          }
+        }
+      };
+    </script>
+  </head>
+  <body class="h-full bg-base text-zinc-100 antialiased">
+    <main class="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
+      <a href="./index.html" class="inline-flex items-center text-base font-semibold text-zinc-300 hover:text-orange-400">← 返回工具箱</a>
+
+      <header class="mt-3">
+        <h1 class="text-2xl font-extrabold md:text-3xl">橙子碳水渐降</h1>
+        <p class="mt-1 text-sm text-zinc-400">按周递减碳水，生成可执行的 4-8 周饮食建议。</p>
+      </header>
+
+      <section class="mt-5 grid gap-4 lg:grid-cols-2">
+        <article class="rounded-2xl border border-line bg-panel p-4 md:p-5">
+          <h2 class="text-lg font-bold text-orange-400">输入参数</h2>
+          <form id="calc-form" class="mt-3 space-y-3">
+            <div>
+              <label for="weight" class="mb-1 block text-sm text-zinc-400">当前体重 (kg)</label>
+              <input id="weight" name="weight" type="number" step="0.1" min="35" max="200" value="74" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="bodyfat" class="mb-1 block text-sm text-zinc-400">体脂率 (%)</label>
+              <input id="bodyfat" name="bodyfat" type="number" step="0.1" min="4" max="60" value="18" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="goal" class="mb-1 block text-sm text-zinc-400">目标</label>
+              <select id="goal" name="goal" class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500">
+                <option value="cut">减脂</option>
+                <option value="prep">备赛</option>
+              </select>
+            </div>
+            <div>
+              <label for="carbNow" class="mb-1 block text-sm text-zinc-400">当前每日摄入碳水总量 (g)</label>
+              <input id="carbNow" name="carbNow" type="number" step="1" min="60" max="800" value="300" required class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label for="weeks" class="mb-1 block text-sm text-zinc-400">计划周期 (周)</label>
+              <select id="weeks" name="weeks" class="h-9 w-full rounded-md border border-line bg-black/30 px-3 text-sm text-orange-400 outline-none focus:border-orange-500">
+                <option value="4">4 周</option>
+                <option value="5">5 周</option>
+                <option value="6" selected>6 周</option>
+                <option value="7">7 周</option>
+                <option value="8">8 周</option>
+              </select>
+            </div>
+            <button type="submit" class="h-9 w-full rounded-md bg-orange-500 text-sm font-semibold text-black transition hover:bg-orange-400">开始计算</button>
+          </form>
+        </article>
+
+        <article id="result-card" class="rounded-2xl border border-line bg-panel p-4 opacity-0 transition duration-500 md:p-5">
+          <h2 class="text-lg font-bold text-orange-400">计算结果</h2>
+          <p id="meta-text" class="mt-1 text-sm text-zinc-400"></p>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead>
+                <tr class="border-b border-line text-zinc-300">
+                  <th class="px-2 py-2 text-left">周数</th>
+                  <th class="px-2 py-2 text-left">碳水(g/日)</th>
+                  <th class="px-2 py-2 text-left">蛋白质(g/日)</th>
+                  <th class="px-2 py-2 text-left">脂肪(g/日)</th>
+                </tr>
+              </thead>
+              <tbody id="result-body" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-4 text-sm font-semibold text-zinc-200">碳水递减趋势</h3>
+          <div id="bar-chart" class="mt-2 space-y-2"></div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("calc-form");
+      const resultCard = document.getElementById("result-card");
+      const resultBody = document.getElementById("result-body");
+      const metaText = document.getElementById("meta-text");
+      const barChart = document.getElementById("bar-chart");
+
+      function round(n) {
+        return Math.round(n);
+      }
+
+      function clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+
+      function calcPlan(weight, bodyfat, goal, carbNow, weeks) {
+        const leanMass = weight * (1 - bodyfat / 100);
+        const proteinPerKg = goal === "prep" ? 2.3 : 2.0;
+        const fatPerKg = goal === "prep" ? 0.7 : 0.8;
+        const protein = round(weight * proteinPerKg);
+        const fat = round(weight * fatPerKg);
+        const bmr = goal === "prep" ? round(22 * leanMass) : round(24 * leanMass);
+        const carbFloor = round(Math.max(50, (bmr - protein * 4 - fat * 9) / 4));
+
+        const weeklyDrop = goal === "prep" ? 0.15 : 0.1;
+        const list = [];
+        let current = carbNow;
+        for (let i = 1; i <= weeks; i += 1) {
+          if (i > 1) current = Math.max(carbFloor, current * (1 - weeklyDrop));
+          list.push({
+            week: i,
+            carb: round(current),
+            protein,
+            fat
+          });
+        }
+        return { list, carbFloor, bmr };
+      }
+
+      function renderBars(list) {
+        const maxCarb = Math.max(...list.map((x) => x.carb));
+        barChart.innerHTML = list
+          .map((item) => {
+            const width = (item.carb / maxCarb) * 100;
+            return `
+              <div>
+                <div class="mb-1 flex items-center justify-between text-xs text-zinc-400">
+                  <span>第 ${item.week} 周</span>
+                  <span class="font-mono text-orange-400">${item.carb} g</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-zinc-800">
+                  <div class="h-2 rounded-full bg-orange-500 transition-all duration-500" style="width:${width.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderResult(plan, bmr, floor, goal) {
+        resultBody.innerHTML = plan
+          .map(
+            (row) => `
+            <tr>
+              <td class="px-2 py-2">第 ${row.week} 周</td>
+              <td class="px-2 py-2 font-mono text-orange-400">${row.carb}</td>
+              <td class="px-2 py-2 font-mono">${row.protein}</td>
+              <td class="px-2 py-2 font-mono">${row.fat}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        metaText.textContent = `目标：${goal === "prep" ? "备赛" : "减脂"} ｜ 估算基础代谢：${bmr} kcal ｜ 碳水底线：${floor} g/日`;
+        renderBars(plan);
+        resultCard.classList.remove("opacity-0");
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const weight = clamp(Number(fd.get("weight")), 35, 200);
+        const bodyfat = clamp(Number(fd.get("bodyfat")), 4, 60);
+        const goal = String(fd.get("goal"));
+        const carbNow = clamp(Number(fd.get("carbNow")), 60, 800);
+        const weeks = clamp(Number(fd.get("weeks")), 4, 8);
+        const { list, carbFloor, bmr } = calcPlan(weight, bodyfat, goal, carbNow, weeks);
+        renderResult(list, bmr, carbFloor, goal);
+      });
+
+      form.requestSubmit();
+    </script>
+  </body>
+</html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>橙子碳水渐降</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-[#eaf4fb] text-[#1f3547]">
+    <main class="mx-auto max-w-[1180px] px-2 py-3">
+      <a href="./index.html" class="mb-2 inline-flex items-center text-base font-semibold text-[#2a6f99] hover:text-[#1f5c82]">← 返回工具箱</a>
+
+      <form id="planner-form" class="space-y-2">
+        <section class="grid gap-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+            <h2 class="text-[22px] font-extrabold leading-none text-[#2f93c7]">第一步：输入基础信息</h2>
+            <div class="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
+              <div>
+                <label class="block text-xs font-semibold">当前体重(kg)</label>
+                <input id="currentWeight" name="currentWeight" type="number" value="74" step="0.1" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold">目标体重(±5kg)</label>
+                <input id="targetWeight" name="targetWeight" type="number" value="70" step="0.1" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold">身高(cm)</label>
+                <input id="height" name="height" type="number" value="178" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold">年龄(岁)</label>
+                <input id="age" name="age" type="number" value="30" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold">性别</label>
+                <select id="sex" name="sex" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]">
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold">体脂率(可选)</label>
+                <input id="bodyfat" name="bodyfat" type="number" placeholder="可不填" step="0.1" class="h-8 w-full rounded-md border border-[#c8dceb] bg-white px-2 text-sm text-[#244f6d] outline-none focus:border-[#50addf]" />
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+            <h2 class="text-[22px] font-extrabold leading-none text-[#2f93c7]">第二步：选择胚型</h2>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="bodyType" value="ecto" />
+                <span class="block text-sm font-bold text-[#1984bc]">外胚型</span>
+                <span class="block text-xs text-[#5f7f96]">易瘦</span>
+              </label>
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="bodyType" value="meso" checked />
+                <span class="block text-sm font-bold text-[#1984bc]">中胚型</span>
+                <span class="block text-xs text-[#5f7f96]">肌肉型</span>
+              </label>
+              <label class="col-span-2 mx-auto w-1/2 cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="bodyType" value="endo" />
+                <span class="block text-sm font-bold text-[#1984bc]">内胚型</span>
+                <span class="block text-xs text-[#5f7f96]">易胖</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+            <h2 class="text-[22px] font-extrabold leading-none text-[#2f93c7]">第三步：选择训练计划</h2>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="planType" value="1-1" />
+                <span class="block text-sm font-bold text-[#1984bc]">练1休1</span>
+                <span class="block text-xs text-[#5f7f96]">循环</span>
+              </label>
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="planType" value="2-1" checked />
+                <span class="block text-sm font-bold text-[#1984bc]">练2休1</span>
+                <span class="block text-xs text-[#5f7f96]">循环</span>
+              </label>
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="planType" value="3-1" />
+                <span class="block text-sm font-bold text-[#1984bc]">练3休1</span>
+                <span class="block text-xs text-[#5f7f96]">循环</span>
+              </label>
+              <label class="cursor-pointer rounded-md border border-[#bcd6e9] bg-[#f1f8fe] px-2 py-1 text-center hover:border-[#4aa7db] has-[:checked]:border-[#2f93c7] has-[:checked]:bg-[#e1f2fe]">
+                <input class="sr-only" type="radio" name="planType" value="4-1" />
+                <span class="block text-sm font-bold text-[#1984bc]">练4休1</span>
+                <span class="block text-xs text-[#5f7f96]">循环</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+            <h2 class="text-[22px] font-extrabold leading-none text-[#2f93c7]">营养素设置（自动匹配，无需调整）</h2>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <div class="rounded-md border border-[#bfd7e8] bg-white px-2 py-1">
+                <div class="text-xs font-semibold text-[#486b83]">碳水(g/kg)</div>
+                <input id="carbPerKg" type="number" step="0.1" value="3.1" class="mt-0.5 h-7 w-full rounded-md border border-[#c8dceb] px-2 text-sm font-mono text-[#24658c] outline-none focus:border-[#50addf]" />
+              </div>
+              <div class="rounded-md border border-[#bfd7e8] bg-white px-2 py-1">
+                <div class="text-xs font-semibold text-[#486b83]">蛋白质(g/kg)</div>
+                <input id="proteinPerKg" type="number" step="0.1" value="1.3" class="mt-0.5 h-7 w-full rounded-md border border-[#c8dceb] px-2 text-sm font-mono text-[#24658c] outline-none focus:border-[#50addf]" />
+              </div>
+              <div class="col-span-2 mx-auto w-1/2 rounded-md border border-[#bfd7e8] bg-white px-2 py-1">
+                <div class="text-xs font-semibold text-[#486b83]">脂肪(g/kg)</div>
+                <input id="fatPerKg" type="number" step="0.1" value="1.1" class="mt-0.5 h-7 w-full rounded-md border border-[#c8dceb] px-2 text-sm font-mono text-[#24658c] outline-none focus:border-[#50addf]" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+          <h2 class="text-[22px] font-extrabold leading-none text-[#2f93c7]">最后一步：点击下方计算计划</h2>
+          <div class="mt-2 grid gap-2 md:grid-cols-3">
+            <button type="submit" class="h-9 rounded-md bg-[#249fd6] text-sm font-bold text-white hover:bg-[#1f8fc0]">计算计划</button>
+            <button type="button" id="downloadBtn" class="h-9 rounded-md bg-[#20b579] text-sm font-bold text-white hover:bg-[#1ba26c]">下载Excel(电脑端)</button>
+            <button type="button" id="resetBtn" class="h-9 rounded-md bg-[#f7a400] text-sm font-bold text-white hover:bg-[#e49400]">重置</button>
+          </div>
+        </section>
+      </form>
+
+      <section class="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-4" id="summary-cards"></section>
+
+      <section class="mt-2 rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+        <h3 class="text-base font-extrabold text-[#2f93c7]">宏量元素比例</h3>
+        <div id="macro-bars" class="mt-2 space-y-2"></div>
+      </section>
+
+      <section class="mt-2 rounded-xl border border-[#cfe1ef] bg-[#f7fbff] px-3 py-2">
+        <h3 class="text-base font-extrabold text-[#2f93c7]">每周计划（训练部位 + 碳水渐降）</h3>
+        <div class="mt-2 overflow-x-auto">
+          <table class="min-w-full text-xs md:text-sm">
+            <thead>
+              <tr class="border-b border-[#d7e7f3] text-[#466a82]">
+                <th class="px-2 py-1.5 text-left">星期</th>
+                <th class="px-2 py-1.5 text-left">训练计划</th>
+                <th class="px-2 py-1.5 text-left">训练部位</th>
+                <th class="px-2 py-1.5 text-left">碳水(g)</th>
+                <th class="px-2 py-1.5 text-left">蛋白质(g)</th>
+                <th class="px-2 py-1.5 text-left">脂肪(g)</th>
+                <th class="px-2 py-1.5 text-left">热量(kcal)</th>
+                <th class="px-2 py-1.5 text-left">缺口/盈余</th>
+              </tr>
+            </thead>
+            <tbody id="plan-body" class="divide-y divide-[#e1edf6] text-[#214357]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const typePreset = {
+        ecto: { carb: 3.3, protein: 1.3, fat: 1.0 },
+        meso: { carb: 3.1, protein: 1.3, fat: 1.1 },
+        endo: { carb: 2.7, protein: 1.5, fat: 1.2 }
+      };
+      const partCycle = ["胸", "背", "腿", "肩", "手臂", "核心"];
+      const weekdays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+      const planMap = { "1-1": [1, 0], "2-1": [1, 1, 0], "3-1": [1, 1, 1, 0], "4-1": [1, 1, 1, 1, 0] };
+
+      const form = document.getElementById("planner-form");
+      const carbPerKgEl = document.getElementById("carbPerKg");
+      const proteinPerKgEl = document.getElementById("proteinPerKg");
+      const fatPerKgEl = document.getElementById("fatPerKg");
+      const summaryCards = document.getElementById("summary-cards");
+      const planBody = document.getElementById("plan-body");
+      const macroBars = document.getElementById("macro-bars");
+      const resetBtn = document.getElementById("resetBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      function round(n) {
+        return Math.round(n);
+      }
+      function safeChecked(name, fallbackValue) {
+        const el = form ? form.querySelector(`input[name="${name}"]:checked`) : null;
+        return el ? el.value : fallbackValue;
+      }
+      function signed(n) {
+        return (n > 0 ? "+" : "") + n.toFixed(0);
+      }
+      function getBmr(weight, height, age, sex) {
+        return sex === "female" ? 10 * weight + 6.25 * height - 5 * age - 161 : 10 * weight + 6.25 * height - 5 * age + 5;
+      }
+      function flagsByPlan(plan) {
+        const pattern = planMap[plan];
+        return Array.from({ length: 7 }, (_, i) => pattern[i % pattern.length]);
+      }
+      function updatePreset() {
+        const type = safeChecked("bodyType", "meso");
+        const p = typePreset[type];
+        if (!p) return;
+        carbPerKgEl.value = p.carb.toFixed(1);
+        proteinPerKgEl.value = p.protein.toFixed(1);
+        fatPerKgEl.value = p.fat.toFixed(1);
+      }
+
+      function renderBars(avg) {
+        const total = avg.protein * 4 + avg.fat * 9 + avg.carb * 4;
+        const items = [
+          { n: "蛋白质", g: avg.protein, c: avg.protein * 4, cls: "bg-[#26a3dc]" },
+          { n: "脂肪", g: avg.fat, c: avg.fat * 9, cls: "bg-[#5ebc97]" },
+          { n: "碳水", g: avg.carb, c: avg.carb * 4, cls: "bg-[#f7a400]" }
+        ];
+        macroBars.innerHTML = items
+          .map((x) => {
+            const p = total > 0 ? (x.c / total) * 100 : 0;
+            return `<div>
+              <div class="mb-1 flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#44677f]">${x.n}</span>
+                <span class="font-mono text-xs text-[#2679a8]">${x.g.toFixed(0)}g / ${p.toFixed(1)}%</span>
+              </div>
+              <div class="h-2 rounded-full bg-[#d7e7f3]"><div class="h-2 rounded-full ${x.cls}" style="width:${p.toFixed(1)}%"></div></div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function calculate() {
+        const fd = new FormData(form);
+        const currentWeight = Number(fd.get("currentWeight"));
+        const targetWeight = Number(fd.get("targetWeight"));
+        const height = Number(fd.get("height"));
+        const age = Number(fd.get("age"));
+        const sex = String(fd.get("sex"));
+        const planType = safeChecked("planType", "2-1");
+        if (!Number.isFinite(currentWeight) || !Number.isFinite(targetWeight) || !Number.isFinite(height) || !Number.isFinite(age)) return;
+
+        const carbPerKg = Number(carbPerKgEl.value) || 3.1;
+        const proteinPerKg = Number(proteinPerKgEl.value) || 1.3;
+        const fatPerKg = Number(fatPerKgEl.value) || 1.1;
+
+        const weightDiff = targetWeight - currentWeight;
+        const totalNeed = weightDiff * 7700;
+        const dailyGap = weightDiff < 0 ? -480 : weightDiff > 0 ? 300 : 0;
+        const weeklyGap = dailyGap * 7;
+        const expectedDays = dailyGap === 0 ? 0 : Math.max(1, Math.ceil(Math.abs(totalNeed / dailyGap)));
+        const doneDate = new Date();
+        doneDate.setDate(doneDate.getDate() + expectedDays);
+
+        summaryCards.innerHTML = `
+          <div class="rounded-md border border-[#cfe1ef] bg-white px-3 py-2"><div class="text-xs text-[#64879f]">目标体重(kg)</div><div class="font-mono text-xl font-bold text-[#2f93c7]">${targetWeight.toFixed(1)}</div></div>
+          <div class="rounded-md border border-[#cfe1ef] bg-white px-3 py-2"><div class="text-xs text-[#64879f]">体重差(kg)</div><div class="font-mono text-xl font-bold ${weightDiff < 0 ? "text-[#dc4f7a]" : "text-[#2f93c7]"}">${signed(weightDiff)}</div></div>
+          <div class="rounded-md border border-[#cfe1ef] bg-white px-3 py-2"><div class="text-xs text-[#64879f]">周热量差(kcal)</div><div class="font-mono text-xl font-bold ${weeklyGap < 0 ? "text-[#dc4f7a]" : "text-[#2f93c7]"}">${signed(weeklyGap)}</div></div>
+          <div class="rounded-md border border-[#cfe1ef] bg-white px-3 py-2"><div class="text-xs text-[#64879f]">预计天数 / 完成时间</div><div class="font-mono text-lg font-bold text-[#2f93c7]">${expectedDays} 天 / ${doneDate.toLocaleDateString("zh-CN")}</div></div>
+        `;
+
+        const bmr = getBmr(currentWeight, height, age, sex);
+        const tdee = bmr * (planType === "1-1" ? 1.45 : planType === "2-1" ? 1.55 : planType === "3-1" ? 1.65 : 1.72);
+        const flags = flagsByPlan(planType);
+
+        let sumP = 0;
+        let sumF = 0;
+        let sumC = 0;
+        let partIdx = 0;
+        const stepDown = (carbPerKg * 0.25) / 6;
+        planBody.innerHTML = weekdays
+          .map((day, idx) => {
+            const train = flags[idx] === 1;
+            const part = train ? partCycle[partIdx++ % partCycle.length] : "休息";
+            const todayCarbPerKg = Math.max(carbPerKg * 0.75, carbPerKg - stepDown * idx) * (train ? 1.05 : 0.92);
+            const carb = round(currentWeight * todayCarbPerKg);
+            const protein = round(currentWeight * proteinPerKg);
+            const fat = round(currentWeight * fatPerKg);
+            const kcal = protein * 4 + fat * 9 + carb * 4;
+            const maintain = tdee + (train ? 120 : -100);
+            const gap = kcal - maintain;
+            sumP += protein;
+            sumF += fat;
+            sumC += carb;
+            return `<tr>
+              <td class="px-2 py-1.5">${day}</td>
+              <td class="px-2 py-1.5">${train ? "训练日" : "休息日"}</td>
+              <td class="px-2 py-1.5">${part}</td>
+              <td class="px-2 py-1.5 font-mono">${carb}</td>
+              <td class="px-2 py-1.5 font-mono">${protein}</td>
+              <td class="px-2 py-1.5 font-mono">${fat}</td>
+              <td class="px-2 py-1.5 font-mono">${kcal}</td>
+              <td class="px-2 py-1.5 font-mono ${gap >= 0 ? "text-[#2f93c7]" : "text-[#dc4f7a]"}">${signed(gap)} kcal</td>
+            </tr>`;
+          })
+          .join("");
+
+        renderBars({ protein: sumP / 7, fat: sumF / 7, carb: sumC / 7 });
+      }
+
+      if (form && carbPerKgEl && proteinPerKgEl && fatPerKgEl && summaryCards && planBody && macroBars) {
+        form.addEventListener("change", (e) => {
+          if (e.target.name === "bodyType") updatePreset();
+        });
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          calculate();
+        });
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            form.reset();
+            updatePreset();
+            calculate();
+          });
+        }
+        if (downloadBtn) {
+          downloadBtn.addEventListener("click", () => {
+            alert("示例页暂未接入真实Excel导出，可继续为你补上CSV/Excel导出。");
+          });
+        }
+        updatePreset();
+        calculate();
+      }
+    </script>
+  </body>
+</html>
